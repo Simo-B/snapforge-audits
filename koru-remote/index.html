@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Scorecard — Koru | Snapforge Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #080B10;
+      background-image: radial-gradient(960px 420px at 50% -120px, rgba(245, 183, 76, 0.08), transparent 70%);
+      color: #F4F6FA;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sf-container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .sf-grid-hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .sf-grid-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sf-grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .sf-grid-two {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .sf-grid-seo {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 900px) {
+      .sf-container { padding: 0 36px; }
+      .sf-grid-hero { grid-template-columns: 1.35fr 0.65fr; align-items: stretch; }
+      .sf-grid-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sf-grid-main { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+      .sf-grid-two { grid-template-columns: 1fr 1fr; }
+      .sf-grid-seo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .sf-card {
+      background: #0F141D;
+      border: 1px solid #1E2635;
+      border-radius: 16px;
+      min-width: 0;
+    }
+    .sf-wrap {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .sf-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .sf-tab {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94A3B8;
+      cursor: pointer;
+    }
+    .sf-tab.active {
+      background: #1B2333;
+      color: #F8FAFC;
+      border-color: #2E3A50;
+    }
+    .sf-pre {
+      margin: 0;
+      padding: 18px;
+      background: #070A0F;
+      color: #E2E8F0;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-x: auto;
+      max-width: 100%;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .hidden { display: none; }
+    .sf-copy-btn {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #1A2232;
+      color: #F8FAFC;
+      border: 1px solid #2D3950;
+      cursor: pointer;
+    }
+    .sf-copy-btn:hover { background: #243047; }
+    .sf-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #F5B74C;
+      color: #080B10;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .sf-btn-primary:hover { background: #F8C970; }
+    .sf-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #141B27;
+      color: #E2E8F0;
+      border: 1px solid #2A3548;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    code { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  </style>
+</head>
+<body class="bg-[#080B10] text-[#F4F6FA] min-h-screen overflow-x-hidden">
+  <!-- Top Bar -->
+  <header class="border-b border-[#18202E] bg-[#090D14]/90">
+    <div class="sf-container py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+          <rect x="1" y="1" width="26" height="26" rx="7" fill="#121824" stroke="#F5B74C" stroke-opacity="0.55" stroke-width="1.5"/>
+          <path d="M8 10.5L14 7L20 10.5V17.5L14 21L8 17.5V10.5Z" stroke="#F5B74C" stroke-width="1.6"/>
+          <path d="M14 7V14M14 14L20 10.5M14 14L8 10.5" stroke="#F5B74C" stroke-opacity="0.7" stroke-width="1.3"/>
+        </svg>
+        <div class="min-w-0">
+          <div class="text-sm font-bold tracking-tight text-[#F8FAFC]">Snapforge Lab</div>
+          <div class="text-[11px] font-mono text-[#7F8EA3]">AUDIT SCORECARD · PRODUCTION READINESS</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-[#111A26] border border-[#223045] text-[#CBD5E1]">Passive audit · Read-only</span>
+        <span class="text-[11px] font-mono text-[#64748B]">Dec 08, 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="sf-container py-8 sm:py-10 space-y-6">
+    <!-- Hero Scorecard Header -->
+    <section class="sf-grid-hero">
+      <div class="sf-card p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap text-[11px] font-mono uppercase tracking-wider text-[#F5B74C]">
+            <span>ai-saas</span>
+            <span class="text-[#334155]">•</span>
+            <span class="text-[#94A3B8]">Remote</span>
+            <span class="text-[#334155]">•</span>
+            <span class="text-[#94A3B8]">ID: koru-remote</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFC] mt-3 sf-wrap">
+            Koru
+          </h1>
+          <div class="mt-2 flex items-center gap-2 flex-wrap">
+            <a href="https://www.koru.do/en" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-mono text-[#CBD5E1] hover:text-[#F5B74C] underline decoration-[#334155] sf-wrap">https://www.koru.do/en</a>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141C2A] border border-[#253147] text-[#94A3B8]">
+              HTTPS active
+            </span>
+          </div>
+          <p class="text-sm text-[#94A3B8] mt-2 max-w-2xl leading-relaxed sf-wrap">Koru is a free, open source app for notes, documents and files. It works offline on Windows, macOS and Linux, and works with the AI you choose.</p>
+        </div>
+
+        <div class="sf-grid-kpis pt-4 border-t border-[#1B2332]">
+          <div class="p-3 rounded-xl bg-[#0B0F17] border border-[#1B2332] min-w-0">
+            <div class="text-[11px] font-mono text-[#7F8EA3]">HTTP Headers</div>
+            <div class="text-lg font-bold font-mono mt-1" style="color:#F05252;">1/4</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B0F17] border border-[#1B2332] min-w-0">
+            <div class="text-[11px] font-mono text-[#7F8EA3]">Source Maps</div>
+            <div class="text-lg font-bold font-mono mt-1" style="color:#22C58B;">0 exposed</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B0F17] border border-[#1B2332] min-w-0">
+            <div class="text-[11px] font-mono text-[#7F8EA3]">JS Console</div>
+            <div class="text-lg font-bold font-mono mt-1" style="color:#22C58B;">0 errors</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B0F17] border border-[#1B2332] min-w-0">
+            <div class="text-[11px] font-mono text-[#7F8EA3]">SEO / OG</div>
+            <div class="text-lg font-bold font-mono mt-1" style="color:#22C58B;">6/6</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radial Overall Readiness Score Gauge -->
+      <div class="sf-card p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+        <div class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#94A3B8]">
+          Production Readiness Score
+        </div>
+        <div class="relative mt-4 mb-3 flex items-center justify-center" style="width:168px;height:168px;">
+          <svg width="168" height="168" viewBox="0 0 144 144" role="img" aria-label="Score 70 out of 100">
+            <circle cx="72" cy="72" r="58" fill="none" stroke="#1B2333" stroke-width="10" />
+            <circle
+              cx="72" cy="72" r="58"
+              fill="none"
+              stroke="#F5B74C"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="364.42"
+              stroke-dashoffset="109.33"
+              transform="rotate(-90 72 72)"
+            />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center px-5">
+            <span class="text-4xl font-extrabold font-mono leading-none text-[#F8FAFC]">70</span>
+            <span class="font-mono text-[#7F8EA3] mt-1.5 whitespace-nowrap" style="font-size:10px;letter-spacing:-0.01em;">/ 100 · Grade C</span>
+          </div>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full" style="color:#F5B74C;background:rgba(245, 183, 76, 0.14);border:1px solid #F5B74C44;">
+          Hardening recommended
+        </span>
+        <p class="text-[11px] text-[#64748B] mt-3 max-w-xs">
+          3 hygiene items identified via passive inspection.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Diagnostic Breakdown -->
+    <section class="sf-grid-main">
+      <!-- Left: Prioritized Hygiene Issues -->
+      <div class="sf-card p-6 min-w-0">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#1B2332]">
+          <div>
+            <h2 class="text-base font-bold text-[#F8FAFC]">Public Hygiene Findings</h2>
+            <p class="text-xs text-[#7F8EA3] mt-0.5">Factual observations ordered by severity and score impact.</p>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8] shrink-0">3 findings</span>
+        </div>
+        <div class="mt-4 space-y-3">
+          
+                <article class="p-4 rounded-xl bg-[#111722] border border-[#1E2635] min-w-0">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                      <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-0.5 rounded-full" style="color:#FDBA74;background:rgba(249, 115, 22, 0.16);">HIGH</span>
+                      <h3 class="text-sm font-semibold text-[#F8FAFC] sf-wrap">Missing CSP header (Content-Security-Policy)</h3>
+                    </div>
+                    <span class="text-xs font-mono font-semibold text-[#FCA5A5] shrink-0">−12 pts</span>
+                  </div>
+                  <p class="text-xs text-[#94A3B8] mt-1.5 leading-relaxed sf-wrap">No Content-Security-Policy header is set to define allowed origins for scripts, styles, and embedded resources.</p>
+                  
+                </article>
+
+                <article class="p-4 rounded-xl bg-[#111722] border border-[#1E2635] min-w-0">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                      <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-0.5 rounded-full" style="color:#FDE047;background:rgba(245, 183, 76, 0.14);">MEDIUM</span>
+                      <h3 class="text-sm font-semibold text-[#F8FAFC] sf-wrap">Missing framing protection (X-Frame-Options)</h3>
+                    </div>
+                    <span class="text-xs font-mono font-semibold text-[#FCA5A5] shrink-0">−10 pts</span>
+                  </div>
+                  <p class="text-xs text-[#94A3B8] mt-1.5 leading-relaxed sf-wrap">Neither X-Frame-Options nor a CSP frame-ancestors directive was present in the public response headers.</p>
+                  
+                </article>
+
+                <article class="p-4 rounded-xl bg-[#111722] border border-[#1E2635] min-w-0">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                      <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-0.5 rounded-full" style="color:#FDE047;background:rgba(245, 183, 76, 0.14);">MEDIUM</span>
+                      <h3 class="text-sm font-semibold text-[#F8FAFC] sf-wrap">Missing X-Content-Type-Options: nosniff</h3>
+                    </div>
+                    <span class="text-xs font-mono font-semibold text-[#FCA5A5] shrink-0">−8 pts</span>
+                  </div>
+                  <p class="text-xs text-[#94A3B8] mt-1.5 leading-relaxed sf-wrap">Without the nosniff directive, browsers may fall back to heuristic MIME type detection on static responses.</p>
+                  
+                </article>
+        </div>
+      </div>
+
+      <!-- Right: Headers Matrix + Screenshot -->
+      <div class="space-y-6 min-w-0">
+        <div class="sf-card p-6 min-w-0">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#1B2332]">
+            <h2 class="text-base font-bold text-[#F8FAFC]">HTTP Security Headers</h2>
+            <span class="text-xs font-mono text-[#94A3B8]">1 / 4 active</span>
+          </div>
+          <div class="mt-2">
+            
+            <div class="sf-hdr-row flex flex-wrap items-center justify-between gap-3 py-3 border-b border-[#1A2230] last:border-b-0 min-w-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <code class="text-xs sm:text-[13px] font-mono text-[#F1F5F9] font-semibold sf-wrap">Strict-Transport-Security</code>
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#182030] text-[#94A3B8]">HSTS</span>
+                </div>
+                <p class="text-xs text-[#7F8EA3] mt-0.5 sf-wrap">Enforces HTTPS on repeat browser visits</p>
+                <p class="text-[11px] font-mono text-[#64748B] mt-0.5 sf-wrap">max-age=63072000</p>
+              </div>
+              <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full shrink-0" style="color:#22C58B;background:rgba(34,197,139,0.13);border:1px solid #22C58B40;">PRESENT</span>
+            </div>
+            <div class="sf-hdr-row flex flex-wrap items-center justify-between gap-3 py-3 border-b border-[#1A2230] last:border-b-0 min-w-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <code class="text-xs sm:text-[13px] font-mono text-[#F1F5F9] font-semibold sf-wrap">Content-Security-Policy</code>
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#182030] text-[#94A3B8]">CSP</span>
+                </div>
+                <p class="text-xs text-[#7F8EA3] mt-0.5 sf-wrap">Restricts allowed script and asset origins</p>
+                <p class="text-[11px] font-mono text-[#64748B] mt-0.5 sf-wrap">Not observed in public response</p>
+              </div>
+              <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full shrink-0" style="color:#F05252;background:rgba(240,82,82,0.14);border:1px solid #F0525240;">MISSING</span>
+            </div>
+            <div class="sf-hdr-row flex flex-wrap items-center justify-between gap-3 py-3 border-b border-[#1A2230] last:border-b-0 min-w-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <code class="text-xs sm:text-[13px] font-mono text-[#F1F5F9] font-semibold sf-wrap">X-Content-Type-Options</code>
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#182030] text-[#94A3B8]">MIME</span>
+                </div>
+                <p class="text-xs text-[#7F8EA3] mt-0.5 sf-wrap">Sets nosniff to prevent MIME type guessing</p>
+                <p class="text-[11px] font-mono text-[#64748B] mt-0.5 sf-wrap">Not observed in public response</p>
+              </div>
+              <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full shrink-0" style="color:#F05252;background:rgba(240,82,82,0.14);border:1px solid #F0525240;">MISSING</span>
+            </div>
+            <div class="sf-hdr-row flex flex-wrap items-center justify-between gap-3 py-3 border-b border-[#1A2230] last:border-b-0 min-w-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <code class="text-xs sm:text-[13px] font-mono text-[#F1F5F9] font-semibold sf-wrap">X-Frame-Options</code>
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#182030] text-[#94A3B8]">Framing</span>
+                </div>
+                <p class="text-xs text-[#7F8EA3] mt-0.5 sf-wrap">Prevents unauthorized iframe embedding</p>
+                <p class="text-[11px] font-mono text-[#64748B] mt-0.5 sf-wrap">Not observed in public response</p>
+              </div>
+              <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full shrink-0" style="color:#F05252;background:rgba(240,82,82,0.14);border:1px solid #F0525240;">MISSING</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sf-card rounded-xl border border-[#1E2635] bg-[#0F141D] overflow-hidden min-w-0">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#1E2635] bg-[#131926]">
+            <div class="flex items-center gap-2 text-xs text-[#94A3B8] font-mono truncate">
+              <span class="sf-dot" style="background:#334155;"></span>
+              <span class="sf-dot" style="background:#334155;"></span>
+              <span class="sf-dot" style="background:#334155;"></span>
+              <span class="ml-1 truncate">Public Capture 1440×900</span>
+            </div>
+            <span class="text-[11px] font-mono text-[#64748B]">HTTP 200</span>
+          </div>
+          <div class="bg-[#080B10] p-2">
+            <img src="data:image/webp;base64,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" alt="Public preview of Koru" class="w-full h-auto block rounded-lg border border-[#1E2635]" style="aspect-ratio:16/10;object-fit:cover;object-position:top;" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Source Maps, Console Errors & SEO Hygiene -->
+    <section class="sf-grid-two">
+      <div class="sf-card p-6 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-[#F8FAFC]">Exposed JavaScript Source Maps</h2>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#141B27] text-[#94A3B8]">Read-only</span>
+        </div>
+        <p class="text-xs text-[#6EE7B7] mt-3">No public JavaScript source maps detected among declared scripts.</p>
+      </div>
+
+      <div class="sf-card p-6 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-[#F8FAFC]">Unhandled Browser Console Errors</h2>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#141B27] text-[#94A3B8]">Initial load</span>
+        </div>
+        <p class="text-xs text-[#6EE7B7] mt-3">No unhandled JavaScript runtime errors observed on initial load.</p>
+      </div>
+    </section>
+
+    <section class="sf-card p-6 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-bold text-[#F8FAFC]">OpenGraph &amp; Technical SEO Hygiene</h2>
+          <p class="text-xs text-[#7F8EA3] mt-0.5">Essential metadata for search indexing and social link previews (LinkedIn, X, Slack).</p>
+        </div>
+        <span class="text-xs font-mono text-[#94A3B8]">6 / 6 tags detected</span>
+      </div>
+      <div class="sf-grid-seo">
+        
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0C1018] border border-[#1B2332] min-w-0">
+              <span class="font-mono text-xs text-[#CBD5E1] truncate">&lt;title&gt;</span>
+              <span class="text-[11px] font-mono font-semibold shrink-0" style="color:#22C58B;">OK</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0C1018] border border-[#1B2332] min-w-0">
+              <span class="font-mono text-xs text-[#CBD5E1] truncate">meta description</span>
+              <span class="text-[11px] font-mono font-semibold shrink-0" style="color:#22C58B;">OK</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0C1018] border border-[#1B2332] min-w-0">
+              <span class="font-mono text-xs text-[#CBD5E1] truncate">link canonical</span>
+              <span class="text-[11px] font-mono font-semibold shrink-0" style="color:#22C58B;">OK</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0C1018] border border-[#1B2332] min-w-0">
+              <span class="font-mono text-xs text-[#CBD5E1] truncate">og:title</span>
+              <span class="text-[11px] font-mono font-semibold shrink-0" style="color:#22C58B;">OK</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0C1018] border border-[#1B2332] min-w-0">
+              <span class="font-mono text-xs text-[#CBD5E1] truncate">og:description</span>
+              <span class="text-[11px] font-mono font-semibold shrink-0" style="color:#22C58B;">OK</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0C1018] border border-[#1B2332] min-w-0">
+              <span class="font-mono text-xs text-[#CBD5E1] truncate">og:image</span>
+              <span class="text-[11px] font-mono font-semibold shrink-0" style="color:#22C58B;">OK</span>
+            </div>
+      </div>
+    </section>
+
+    <!-- Copy-Paste Free Fix Snippet -->
+    <section class="sf-card overflow-hidden min-w-0" id="free-fix">
+      <div class="p-5 sm:p-6 border-b border-[#1E2635] flex flex-wrap items-center justify-between gap-4 bg-[#121824]">
+        <div class="min-w-0">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-[#22C58B] font-semibold">Free Copy-Paste Fix</span>
+          <h2 class="text-base font-bold text-[#F8FAFC] mt-1 sf-wrap">Add 3 missing HTTP security headers</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" class="sf-tab active" data-tab="cloudflare" onclick="sfSwitchTab('cloudflare')">Cloudflare _headers</button>
+          <button type="button" class="sf-tab" data-tab="vercel" onclick="sfSwitchTab('vercel')">vercel.json</button>
+          
+          <button type="button" id="sf-copy-btn" class="sf-copy-btn" onclick="sfCopyActiveSnippet()">Copy</button>
+        </div>
+      </div>
+      <pre id="sf-code-cloudflare" class="sf-pre"><code>/*
+  Content-Security-Policy: default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: https:; font-src &#x27;self&#x27; https: data:; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin</code></pre>
+      <pre id="sf-code-vercel" class="sf-pre hidden"><code>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [
+        {
+          &quot;key&quot;: &quot;Content-Security-Policy&quot;,
+          &quot;value&quot;: &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: https:; font-src &#x27;self&#x27; https: data:; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;; upgrade-insecure-requests&quot;
+        },
+        {
+          &quot;key&quot;: &quot;X-Content-Type-Options&quot;,
+          &quot;value&quot;: &quot;nosniff&quot;
+        },
+        {
+          &quot;key&quot;: &quot;X-Frame-Options&quot;,
+          &quot;value&quot;: &quot;DENY&quot;
+        },
+        {
+          &quot;key&quot;: &quot;Referrer-Policy&quot;,
+          &quot;value&quot;: &quot;strict-origin-when-cross-origin&quot;
+        }
+      ]
+    }
+  ]
+}</code></pre>
+      
+    </section>
+
+    <!-- Executive CTA: Snapforge Lab / MCP Integration -->
+    <section class="sf-card p-6 sm:p-8 min-w-0" style="background:linear-gradient(135deg,#111723 0%,#151D2B 100%);border-color:rgba(245,183,76,0.34);">
+      <div class="sf-grid-two items-center">
+        <div class="min-w-0">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-[#F5B74C] font-semibold">Continuous Automation · MCP</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#F8FAFC] mt-2">
+            Ship production-ready apps with Snapforge Lab
+          </h2>
+          <p class="text-sm text-[#94A3B8] mt-2.5 leading-relaxed">
+            Connect the Snapforge Lab MCP server directly inside your AI IDE (Cursor, Claude, Antigravity) or CI workflow to check security headers, source maps, console errors, and SEO hygiene before every release.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a href="https://snapforgelab.com?prospect=koru-remote" target="_blank" rel="noopener noreferrer" class="sf-btn-primary">
+              Harden this app with Snapforge Lab →
+            </a>
+            <a href="https://mcp.snapforgelab.com/mcp?prospect=koru-remote" target="_blank" rel="noopener noreferrer" class="sf-btn-ghost">
+              Connect Snapforge MCP
+            </a>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[#243045] bg-[#070A0F] overflow-hidden min-w-0">
+          <div class="px-4 py-2 border-b border-[#1B2433] text-[11px] font-mono text-[#7F8EA3]">
+            mcp_config.json · Snapforge Lab Integration
+          </div>
+          <pre class="sf-pre" style="font-size:11.5px;"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;snapforge-lab&quot;: {
+      &quot;url&quot;: &quot;https://mcp.snapforgelab.com/mcp?prospect=koru-remote&quot;,
+      &quot;mode&quot;: &quot;passive-read-only&quot;
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#161E2C] mt-8 pb-28 pt-6">
+    <div class="sf-container flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
+      <p class="sf-wrap">
+        <strong class="text-[#94A3B8]">Snapforge Lab Ethical Methodology:</strong>
+        Strictly passive, read-only inspection (public HTTP headers, explicitly declared source maps, initial page-load console errors, and SEO/OpenGraph tags). Zero payloads, zero auth testing, zero RLS probing.
+      </p>
+      <span class="font-mono text-[11px] text-[#475569] shrink-0">passive-v1 · koru-remote</span>
+    </div>
+  </footer>
+
+  <script>
+    let sfActiveTab = 'cloudflare';
+    function sfSwitchTab(tab) {
+      sfActiveTab = tab;
+      document.querySelectorAll('.sf-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+      });
+      ['cloudflare', 'vercel', 'sourcemaps'].forEach((id) => {
+        const el = document.getElementById('sf-code-' + id);
+        if (el) el.classList.toggle('hidden', id !== tab);
+      });
+    }
+    function sfCopyActiveSnippet() {
+      const el = document.getElementById('sf-code-' + sfActiveTab);
+      const btn = document.getElementById('sf-copy-btn');
+      if (!el || !btn) return;
+      const text = el.innerText || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+        }).catch(() => {});
+      }
+    }
+  </script>
+
+<!-- Snapforge Lab Floating Preview Banner -->
+<div id="wf-preview-banner-host" data-prospect="koru-remote" data-cta-href="https://snapforgelab.com?prospect=koru-remote" data-cta-label="Harden this app with Snapforge Lab"></div>
+<script>
+(() => {
+  const cfg = {"businessName": "Koru", "ctaLabel": "Harden this app with Snapforge Lab", "ctaHref": "https://snapforgelab.com?prospect=koru-remote", "slug": "koru-remote"};
+  const host = document.getElementById("wf-preview-banner-host");
+  if (!host || host.shadowRoot) return;
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `
+    <style>
+      :host {
+        all: initial;
+      }
+      .bar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: 960px;
+        margin: 0 auto;
+        z-index: 2147483640;
+        background: rgba(13, 17, 24, 0.96);
+        color: #F4F6FA;
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(245, 183, 76, 0.28);
+        border-radius: 12px;
+        padding: 10px 16px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        line-height: 1.35;
+        box-sizing: border-box;
+      }
+      .badge {
+        display: inline-block;
+        background: rgba(245, 183, 76, 0.14);
+        color: #F5B74C;
+        border: 1px solid rgba(245, 183, 76, 0.3);
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        margin-right: 8px;
+      }
+      .copy {
+        min-width: 0;
+        flex: 1 1 auto;
+        color: #CBD5E1;
+      }
+      .copy strong {
+        color: #F8FAFC;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      a.cta {
+        background: #F5B74C;
+        color: #090B10;
+        text-decoration: none;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+      a.cta:hover {
+        background: #F8C970;
+      }
+      button.close {
+        background: transparent;
+        border: none;
+        color: rgba(244, 246, 250, 0.65);
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px 6px;
+        line-height: 1;
+      }
+      @media (max-width: 640px) {
+        .bar {
+          left: 8px;
+          right: 8px;
+          bottom: 8px;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+          padding: 10px 12px;
+        }
+        .actions {
+          justify-content: space-between;
+        }
+        a.cta {
+          flex: 1 1 auto;
+          text-align: center;
+          white-space: normal;
+        }
+      }
+    </style>
+    <div class="bar" role="region" aria-label="Snapforge Lab Audit Scorecard">
+      <div class="copy">
+        <span class="badge">Snapforge Lab</span>
+        Passive audit generated for <strong id="wf-biz"></strong>
+      </div>
+      <div class="actions">
+        <a class="cta" id="wf-cta" target="_blank" rel="noopener noreferrer"></a>
+        <button class="close" type="button" aria-label="Dismiss banner">×</button>
+      </div>
+    </div>
+  `;
+  root.getElementById("wf-biz").textContent = cfg.businessName;
+  const ctaEl = root.getElementById("wf-cta");
+  ctaEl.textContent = cfg.ctaLabel;
+  ctaEl.href = cfg.ctaHref;
+  root.querySelector("button.close").addEventListener("click", () => host.remove());
+})();
+</script>
+</body>
+</html>
